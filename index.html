@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>👑 刺殺蘇丹 — Sultans of Karaya 互動推理桌遊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #0E1016;
+      --bg-vignette: radial-gradient(ellipse at 50% 18%, #1E1A2B 0%, #0E1016 72%);
+      --bg-surface: #171923;
+      --bg-surface-alt: #202332;
+      --accent-brass: #D4AF37;
+      --accent-brass-soft: rgba(212, 175, 55, 0.16);
+      --accent-violet: #8B5CF6;
+      --accent-crimson: #DC2626;
+      --accent-royal: #3B82F6;
+      --accent-teal: #2DD4BF;
+      --text-primary: #F3EDE2;
+      --text-muted: #A39B8B;
+      --border-ornate: 1px solid rgba(212, 175, 55, 0.42);
+      --radius-card: 16px;
+      --radius-btn: 10px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --font-display: 'Noto Serif TC', 'Songti TC', Georgia, serif;
+      --font-body: 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      background-image: var(--bg-vignette);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 150;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(14, 16, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--accent-brass);
+      letter-spacing: 0.04em;
+    }
+    .room-pill {
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-brass-soft);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .conn-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748B;
+      margin-right: 4px;
+    }
+    .conn-dot.ok { background: var(--accent-teal); box-shadow: 0 0 8px var(--accent-teal); }
+    .conn-dot.local { background: var(--accent-brass); }
+    .conn-dot.err { background: var(--accent-crimson); }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius-btn);
+      border: var(--border-ornate);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent-brass); background: #282c3f; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-sm { min-height: 36px; padding: 5px 11px; font-size: 0.82rem; }
+    .btn-brass {
+      background: linear-gradient(135deg, #D4AF37 0%, #B88E22 100%);
+      color: #0E1016;
+      border-color: #F3D97C;
+    }
+    .btn-brass:hover:not(:disabled) { background: linear-gradient(135deg, #E4C250 0%, #C89E2E 100%); color: #0E1016; }
+    .btn-violet { background: rgba(139, 92, 246, 0.22); border-color: rgba(139, 92, 246, 0.65); color: #E9D5FF; }
+    .btn-violet:hover:not(:disabled) { background: rgba(139, 92, 246, 0.36); }
+    .btn-crimson { background: rgba(220, 38, 38, 0.24); border-color: rgba(220, 38, 38, 0.72); color: #FEE2E2; }
+    .btn-crimson:hover:not(:disabled) { background: rgba(220, 38, 38, 0.42); }
+    .btn-royal { background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.7); color: #DBEAFE; }
+    .btn-teal { background: rgba(45, 212, 191, 0.18); border-color: rgba(45, 212, 191, 0.65); color: #CCFBF1; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 18px 16px 48px; }
+    .hidden { display: none !important; }
+
+    .tarot-card {
+      background: var(--bg-surface);
+      border: var(--border-ornate);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card), inset 0 0 0 4px #171923, inset 0 0 0 5px rgba(212, 175, 55, 0.2);
+      padding: 20px;
+    }
+    .phase-banner {
+      text-align: center;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.14), transparent);
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    .phase-banner h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      color: var(--accent-brass);
+      letter-spacing: 0.05em;
+    }
+    .phase-banner p { margin: 4px 0 0; color: var(--text-muted); font-size: 0.94rem; }
+
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 16px;
+    }
+    .entry-card h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.25rem; color: var(--accent-brass); }
+    .entry-card p { color: var(--text-muted); font-size: 0.92rem; margin: 0 0 14px; }
+    .field-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .input {
+      flex: 1;
+      min-width: 140px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-btn);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: #0E1016;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-family: var(--font-body);
+    }
+    .input:focus { outline: 2px solid var(--accent-brass); border-color: var(--accent-brass); }
+
+    .demo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+    }
+    .demo-bar .label { font-size: 0.85rem; font-weight: 700; color: #DDD6FE; }
+    .demo-tab {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .demo-tab.active { background: var(--accent-brass); color: #0E1016; border-color: #FDE68A; }
+
+    .stage-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .stage-grid { grid-template-columns: 1fr; } }
+
+    .seats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+    .seat-card {
+      position: relative;
+      background: var(--bg-surface-alt);
+      border: 1.5px solid rgba(212, 175, 55, 0.28);
+      border-radius: 14px;
+      padding: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+    .seat-card.active-turn { border-color: var(--accent-brass); box-shadow: 0 0 18px rgba(212, 175, 55, 0.35); }
+    .seat-card.dead { opacity: 0.5; border-color: rgba(220, 38, 38, 0.4); background: #141218; }
+    .seat-card.faction-LOYALIST { border-color: rgba(59, 130, 246, 0.72); }
+    .seat-card.faction-REBEL { border-color: rgba(220, 38, 38, 0.72); }
+    .seat-card.faction-NEUTRAL { border-color: rgba(45, 212, 191, 0.72); }
+
+    .seat-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .seat-num { font-size: 0.75rem; font-weight: 800; color: var(--accent-brass); font-variant-numeric: tabular-nums; }
+    .seat-score {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--accent-brass);
+      font-variant-numeric: tabular-nums;
+    }
+    .seat-name { font-size: 1.05rem; font-weight: 800; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seat-role {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(14, 16, 22, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .seat-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .badge { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); color: var(--text-primary); }
+    .badge-crown { background: #F8FAFC; color: #0E1016; }
+    .badge-prison { background: #64748B; color: #FFFFFF; }
+    .badge-capture { background: #111827; border: 1px solid #94A3B8; color: #F8FAFC; }
+    .badge-fatigue { background: #EAB308; color: #0E1016; }
+    .badge-loyalist { background: #2563EB; color: #FFFFFF; }
+    .badge-rebel { background: #DC2626; color: #FFFFFF; }
+    .badge-distract { background: #EC4899; color: #FFFFFF; }
+
+    .secret-card-wrap { perspective: 1000px; margin-bottom: 16px; }
+    .secret-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: center;
+      border: 2px solid var(--accent-brass);
+      background: linear-gradient(160deg, #1F1B2E 0%, #12141E 100%);
+      box-shadow: var(--shadow-card), inset 0 0 0 5px #131520, inset 0 0 0 6px rgba(212, 175, 55, 0.25);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .secret-card.peek-open.faction-LOYALIST { border-color: #60A5FA; background: linear-gradient(160deg, #172554 0%, #0F172A 100%); }
+    .secret-card.peek-open.faction-REBEL { border-color: #F87171; background: linear-gradient(160deg, #450A0A 0%, #181016 100%); }
+    .secret-card.peek-open.faction-NEUTRAL { border-color: #2DD4BF; background: linear-gradient(160deg, #134E4A 0%, #0F172A 100%); }
+    .secret-emoji { font-size: 3.1rem; line-height: 1.1; }
+    .secret-title { font-family: var(--font-display); font-size: 1.6rem; font-weight: 900; color: var(--accent-brass); margin: 6px 0 4px; }
+    .secret-meta { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px; }
+    .secret-desc { text-align: left; background: rgba(14, 16, 22, 0.58); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; color: var(--text-primary); }
+
+    .action-box { background: var(--bg-surface); border: var(--border-ornate); border-radius: var(--radius-card); padding: 16px; margin-bottom: 14px; }
+    .action-box h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.12rem; color: var(--accent-brass); }
+    .reaction-alert {
+      border: 2px solid var(--accent-crimson);
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.22), rgba(23, 25, 35, 0.95));
+      animation: pulseBorder 1.4s infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 12px rgba(220, 38, 38, 0.4); }
+      50% { box-shadow: 0 0 26px rgba(220, 38, 38, 0.78); }
+    }
+
+    .target-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; margin: 10px 0; }
+    .target-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .target-btn.selected { background: var(--accent-brass); color: #0E1016; border-color: #FEF08A; }
+
+    .log-list { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .log-item { font-size: 0.88rem; padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border-left: 3px solid rgba(212, 175, 55, 0.45); }
+    .log-item.tone-alert { border-left-color: var(--accent-crimson); background: rgba(220, 38, 38, 0.12); }
+    .log-item.tone-win { border-left-color: var(--accent-brass); background: rgba(212, 175, 55, 0.14); font-weight: 700; }
+    .log-item.tone-action { border-left-color: var(--accent-teal); }
+
+    .summary-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
+    .summary-table th, .summary-table td { padding: 9px 10px; border-bottom: 1px solid rgba(212, 175, 55, 0.2); text-align: left; }
+    .summary-table th { color: var(--accent-brass); font-weight: 700; }
+    .num { font-variant-numeric: tabular-nums; font-weight: 800; }
+
+    dialog {
+      max-width: 680px;
+      width: calc(100% - 28px);
+      max-height: 86vh;
+      overflow-y: auto;
+      border: 1.5px solid var(--accent-brass);
+      border-radius: 18px;
+      background: #141722;
+      color: var(--text-primary);
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+    }
+    dialog::backdrop { background: rgba(6, 7, 11, 0.78); backdrop-filter: blur(4px); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(212, 175, 55, 0.28); }
+    .dialog-head h3 { margin: 0; font-family: var(--font-display); color: var(--accent-brass); font-size: 1.25rem; }
+    .role-ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+    .role-ref-card { background: var(--bg-surface-alt); border: 1px solid rgba(212, 175, 55, 0.25); border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #202332;
+      border: 1.5px solid var(--accent-brass);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.err { border-color: var(--accent-crimson); background: #3B1219; }
+    #qr-canvas-box { display: flex; justify-content: center; padding: 14px; background: #FFFFFF; border-radius: 14px; width: fit-content; margin: 12px auto; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-brand">
+      <span>👑 刺殺蘇丹</span>
+      <span id="nav-room-pill" class="room-pill hidden">
+        <span id="conn-dot" class="conn-dot"></span>
+        <span id="nav-room-code">KARAYA</span>
+      </span>
+    </div>
+    <nav class="nav-actions" aria-label="遊戲功能列">
+      <button id="btn-sound" class="btn btn-sm" type="button" title="音效開關">🔊 音效</button>
+      <button id="btn-qr" class="btn btn-sm" type="button">📱 QR Code</button>
+      <button id="btn-rules" class="btn btn-sm" type="button">📖 規則</button>
+      <button id="btn-settings" class="btn btn-sm" type="button">⚙️ 設定</button>
+      <button id="btn-host-panel" class="btn btn-sm btn-violet" type="button">🛠️ 主持後台</button>
+      <!-- DEV-ONLY START -->
+      <button id="dev-download-bundle-btn" class="btn btn-sm btn-brass" type="button">📦 下載部署包</button>
+      <!-- DEV-ONLY END -->
+      <button id="btn-reset" class="btn btn-sm btn-crimson" type="button">🔄 重開</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="demo-switcher" class="demo-bar hidden">
+      <span class="label">🧪 本機模擬視角切換：</span>
+      <div id="demo-tabs" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+
+    <section id="view-landing">
+      <div class="phase-banner">
+        <h2>👑 刺殺蘇丹 · Sultans of Karaya</h2>
+        <p>5–15 人即時多裝置陣營推理桌遊 — 調查身分、秘密交換、挺身反殺、推翻王權！</p>
+      </div>
+      <div class="entry-grid">
+        <div class="tarot-card entry-card">
+          <h3>📺 開設房間（主持／投影大螢幕）</h3>
+          <p>在大螢幕建立房間並顯示 QR Code，讓所有團友用手機掃碼加入座位。</p>
+          <div class="field-row">
+            <input id="input-host-room" class="input" type="text" maxlength="12" placeholder="房號（例：KARAYA）" value="KARAYA" />
+          </div>
+          <button id="btn-create-host" class="btn btn-brass" style="width:100%;" type="button">📺 進入主持大螢幕</button>
+        </div>
+
+        <div class="tarot-card entry-card">
+          <h3>📱 加入房間（團友手機）</h3>
+          <p>輸入房號與你的名字，接收秘密身分牌、暗中調查及即時發動回應技能。</p>
+          <div class="field-row">
+            <input id="input-join-room" class="input" type="text" maxlength="12" placeholder="房號" value="KARAYA" />
+            <input id="input-join-name" class="input" type="text" maxlength="18" placeholder="你的名字" />
+          </div>
+          <button id="btn-join-player" class="btn btn-teal" style="width:100%;" type="button">📱 立即加入座位</button>
+        </div>
+
+        <div class="tarot-card entry-card">
+          <h3>🧪 本機快速試玩（單機 6 人模擬）</h3>
+          <p>無需連線或開多部手機，即時在本機切換 6 位玩家與大螢幕視角，10 秒體驗完整規則！</p>
+          <button id="btn-start-demo" class="btn btn-violet" style="width:100%;" type="button">🧪 開啟 6 人本機模擬局</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-host" class="hidden">
+      <div class="phase-banner">
+        <h2 id="host-phase-title">等待團友加入…</h2>
+        <p id="host-phase-sub">掃描 QR Code 加入座位（支援 5–15 人）</p>
+      </div>
+
+      <div id="host-lobby-box" class="tarot-card" style="margin-bottom:18px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <strong style="color:var(--accent-brass);font-size:1.1rem;">大廳座位設定（順時針入座順序）</strong>
+            <div style="color:var(--text-muted);font-size:0.88rem;">目前人數：<span id="lobby-count" class="num">0</span> / 15（需 5–15 人）｜總局數：<span id="lobby-rounds" class="num">5</span> 局</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input id="input-host-add-name" class="input" style="max-width:180px;" placeholder="主持代加團友名稱" maxlength="18" />
+            <button id="btn-host-add-player" class="btn" type="button">➕ 加入</button>
+            <button id="btn-host-start" class="btn btn-brass" type="button">👑 派牌開局</button>
+          </div>
+        </div>
+        <div id="lobby-role-preview" style="margin-top:10px;font-size:0.86rem;color:var(--accent-teal);"></div>
+      </div>
+
+      <div id="host-reaction-banner" class="action-box reaction-alert hidden">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h3 id="host-rx-title" style="margin:0;">⚡ 回應窗口開啟中！</h3>
+            <div id="host-rx-sub" style="font-size:0.92rem;color:var(--text-primary);margin-top:4px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="host-rx-timer" class="room-pill" style="font-size:1.1rem;color:var(--accent-brass);">15s</span>
+            <button id="btn-host-resolve-rx" class="btn btn-brass btn-sm" type="button">⚡ 立即結算</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="host-summary-box" class="tarot-card hidden" style="margin-bottom:18px;">
+        <h3 id="summary-title" style="margin:0 0 6px;font-family:var(--font-display);color:var(--accent-brass);font-size:1.35rem;"></h3>
+        <p id="summary-reason" style="margin:0 0 10px;color:var(--text-primary);"></p>
+        <div id="summary-center-card" style="font-size:0.9rem;color:var(--accent-teal);margin-bottom:10px;"></div>
+        <div style="overflow-x:auto;">
+          <table class="summary-table">
+            <thead>
+              <tr><th>玩家</th><th>角色</th><th>狀態</th><th>本局得分</th><th>累計積分</th><th>說明</th></tr>
+            </thead>
+            <tbody id="summary-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btn-next-round" class="btn btn-brass" type="button">👑 開始下一局</button>
+          <button id="btn-play-again" class="btn btn-teal hidden" type="button">🔄 保留名單重開新賽事</button>
+        </div>
+      </div>
+
+      <div class="stage-grid">
+        <div class="tarot-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong style="font-family:var(--font-display);color:var(--accent-brass);font-size:1.1rem;">🏛️ 喀啦羊宮廷圓桌（順時針相鄰）</strong>
+            <span style="font-size:0.82rem;color:var(--text-muted);">🃏 中央角色卡：面朝下（1張）</span>
+          </div>
+          <div id="host-seats-grid" class="seats-grid"></div>
+        </div>
+
+        <div class="tarot-card">
+          <strong style="font-family:var(--font-display);color:var(--accent-brass);font-size:1.1rem;display:block;margin-bottom:10px;">📜 宮廷戰報</strong>
+          <div id="host-log-list" class="log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-player" class="hidden">
+      <div id="player-claim-box" class="tarot-card hidden" style="margin-bottom:16px;">
+        <h3 style="margin:0 0 8px;color:var(--accent-brass);">選擇或加入你的座位</h3>
+        <div class="field-row">
+          <input id="input-player-rejoin-name" class="input" placeholder="輸入你的名字加入大廳" maxlength="18" />
+          <button id="btn-player-rejoin" class="btn btn-brass" type="button">加入大廳</button>
+        </div>
+        <div id="player-claim-seats" class="target-grid"></div>
+      </div>
+
+      <div id="player-main-area" class="hidden">
+        <div class="phase-banner" style="padding:10px 14px;margin-bottom:14px;">
+          <h2 id="player-status-title" style="font-size:1.2rem;">等待開局…</h2>
+          <p id="player-status-sub" style="font-size:0.86rem;"></p>
+        </div>
+
+        <div class="secret-card-wrap">
+          <div id="secret-card" class="secret-card" role="button" tabindex="0" aria-label="按住偷看秘密身分牌">
+            <div id="secret-card-closed">
+              <div class="secret-emoji">🃏</div>
+              <div class="secret-title">按住偷看身分牌</div>
+              <div class="secret-meta">放開即自動蓋牌，防止旁邊團友偷望</div>
+              <div id="secret-status-line" style="font-size:0.84rem;color:var(--accent-teal);"></div>
+            </div>
+            <div id="secret-card-open" class="hidden">
+              <div id="my-role-emoji" class="secret-emoji">👑</div>
+              <div id="my-role-name" class="secret-title">蘇丹</div>
+              <div id="my-role-faction" class="secret-meta">🔵 保皇黨</div>
+              <div id="my-role-desc" class="secret-desc"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sultan-reveal-box" class="action-box hidden" style="border-color:var(--accent-brass);text-align:center;">
+          <button id="btn-sultan-reveal" class="btn btn-brass" style="width:100%;" type="button">👑 宣示王權（立即公開蘇丹身分並啟動加冕！）</button>
+        </div>
+
+        <div id="player-reaction-box" class="action-box reaction-alert hidden">
+          <h3 id="player-rx-title">⚡ 立即回應！</h3>
+          <p id="player-rx-desc" style="margin:0 0 12px;font-size:0.94rem;"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="btn-rx-trigger" class="btn btn-brass" style="flex:1;" type="button">⚡ 發動回應！</button>
+            <button id="btn-rx-pass" class="btn" style="flex:1;" type="button">⏭️ 放棄回應</button>
+          </div>
+        </div>
+
+        <div id="player-turn-box" class="action-box hidden">
+          <h3 id="player-turn-heading">🎯 輪到你行動！請三選一</h3>
+          <div id="turn-mode-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button id="tab-act-investigate" class="btn btn-sm" type="button">🔍 調查身分</button>
+            <button id="tab-act-swap" class="btn btn-sm" type="button">🔄 交換 / 躲藏</button>
+            <button id="tab-act-role" class="btn btn-sm btn-brass" type="button">⚡ 角色行動</button>
+          </div>
+          <div id="turn-action-body"></div>
+        </div>
+
+        <div class="action-box">
+          <h3>🕵️ 私人情報筆記（僅自己可見）</h3>
+          <div id="player-intel-list" class="log-list" style="max-height:170px;"></div>
+        </div>
+
+        <div class="action-box">
+          <h3>🏛️ 場上座位與公開狀態</h3>
+          <div id="player-seats-grid" class="seats-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg-qr">
+    <div class="dialog-head">
+      <h3>📱 掃碼加入《刺殺蘇丹》</h3>
+      <button class="btn btn-sm" data-close-dlg="dlg-qr" type="button">✕ 關閉</button>
+    </div>
+    <p style="margin:0 0 8px;color:var(--text-muted);font-size:0.92rem;">團友掃描下方 QR Code 即可直接進入手機端座位：</p>
+    <div id="qr-canvas-box"></div>
+    <div style="text-align:center;margin-top:10px;">
+      <div id="qr-url-text" style="font-size:0.84rem;color:var(--accent-teal);word-break:break-all;margin-bottom:10px;"></div>
+      <button id="btn-copy-link" class="btn btn-brass btn-sm" type="button">📋 複製加入連結</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-rules">
+    <div class="dialog-head">
+      <h3>📖 《刺殺蘇丹》官方完整規則速查</h3>
+      <button class="btn btn-sm" data-close-dlg="dlg-rules" type="button">✕ 關閉</button>
+    </div>
+    <div style="font-size:0.9rem;color:var(--text-primary);">
+      <p><strong>每回合三選一：</strong></p>
+      <ol style="margin:4px 0 12px;padding-left:20px;">
+        <li><strong>🔍 調查身分</strong>：暗中偷看一位隱藏玩家的角色卡（不能看中央卡）。</li>
+        <li><strong>🔄 交換／躲藏</strong>：隱藏時須與另一位隱藏玩家（非被拘留、非上回合剛交換者）或中央卡交換；公開時先隱藏身分，再秘密決定與誰交換、換中央卡或不換！</li>
+        <li><strong>⚡ 執行角色行動</strong>：公開身分並發動角色技能（受疲勞卡影響時不可選）。</li>
+      </ol>
+      <p><strong>四大獲勝條件：</strong></p>
+      <ul style="margin:4px 0 12px;padding-left:20px;">
+        <li>🔵 <strong>保皇黨勝（加冕）</strong>：蘇丹公開時將【加冕牌】放喺當前主動玩家面前，下一次輪到／越過佢時蘇丹仍存活且公開即勝！</li>
+        <li>🔵 <strong>保皇黨勝（清場）</strong>：所有刺客已死，且場上（連中央卡）僅餘 2 位或以下自由奴隸。</li>
+        <li>🔴 <strong>革命軍勝（行刺）</strong>：刺客成功刺殺蘇丹！</li>
+        <li>🔴 <strong>革命軍勝（革命）</strong>：3 位公開且自由的奴隸坐喺相鄰座位（已死玩家略過不計）！</li>
+      </ul>
+      <p><strong>計分方式：</strong>勝方存活玩家，公開得 <strong>+2 分</strong>、隱藏得 <strong>+1 分</strong>；已出局一律 0 分。</p>
+      <div id="rules-role-grid" class="role-ref-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-settings">
+    <div class="dialog-head">
+      <h3>⚙️ 賽事設定</h3>
+      <button class="btn btn-sm" data-close-dlg="dlg-settings" type="button">✕ 關閉</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <label style="font-size:0.92rem;">
+        總局數（官方標準為 5 局）：
+        <select id="select-total-rounds" class="input" style="margin-top:6px;width:100%;">
+          <option value="3">3 局（快閃破冰，約 15–20 分鐘）</option>
+          <option value="5" selected>5 局（官方標準，約 30–45 分鐘）</option>
+          <option value="7">7 局（深度積分戰）</option>
+        </select>
+      </label>
+      <button id="btn-save-settings" class="btn btn-brass" type="button">💾 儲存設定</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-host-panel">
+    <div class="dialog-head">
+      <h3>🛠️ 主持後台（強制控制）</h3>
+      <button class="btn btn-sm" data-close-dlg="dlg-host-panel" type="button">✕ 關閉</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-ho-skip" class="btn btn-sm" type="button">⏭️ 跳過當前回合</button>
+        <button id="btn-ho-resolve-rx" class="btn btn-sm btn-brass" type="button">⚡ 強制結算回應窗口</button>
+        <button id="btn-ho-win-loyalist" class="btn btn-sm btn-royal" type="button">🔵 裁定保皇黨勝</button>
+        <button id="btn-ho-win-rebel" class="btn btn-sm btn-crimson" type="button">🔴 裁定革命軍勝</button>
+      </div>
+      <div style="border-top:1px solid rgba(212,175,55,0.25);padding-top:10px;">
+        <strong style="color:var(--accent-brass);font-size:0.92rem;">手動調整分數 / 座位名單</strong>
+        <div id="ho-players-list" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- DEV-ONLY START -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <!-- DEV-ONLY END -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
+  <script>
+    const INITIAL_HTML_SNAPSHOT = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+    const GAME_CONFIG = {
+      MIN_PLAYERS: 5,
+      MAX_PLAYERS: 15,
+      DEFAULT_TOTAL_ROUNDS: 5,
+      REACTION_TIMEOUT_SEC: 15,
+      POINTS_WIN_REVEALED: 2,
+      POINTS_WIN_HIDDEN: 1,
+      MIN_FREE_SLAVES_FOR_REBELS: 3,
+      FORTUNE_TELLER_PEEK_COUNT: 3,
+    };
+
+    const ROLES = {
+      SULTAN: { id: 'SULTAN', name: '蘇丹', emoji: '👑', faction: 'LOYALIST', actionName: '處決', actionDesc: '殺死一位已公開的革命軍（刺客或奴隸）。', reactionDesc: '隨時《宣示王權》公開；或《禁止拘留》。', winDesc: '保皇黨。公開後加冕牌繞場一圈仍存活且公開即勝。' },
+      GUARD: { id: 'GUARD', name: '守衛', emoji: '🛡️', faction: 'LOYALIST', actionName: '拘留', actionDesc: '放上監獄卡令目標跳過下回合。', reactionDesc: '鄰座刺客或目標遇刺時《阻止刺客》反殺；或《禁止拘留》。', winDesc: '保皇黨。保護蘇丹加冕或消滅威脅。' },
+      ASSASSIN: { id: 'ASSASSIN', name: '刺客', emoji: '🗡️', faction: 'REBEL', actionName: '行刺', actionDesc: '殺死場上任何一人（公開或隱藏）。鄰座有自由守衛會被反殺！', reactionDesc: '無。', winDesc: '革命軍。刺殺蘇丹即勝！' },
+      SLAVE: { id: 'SLAVE', name: '奴隸', emoji: '⛓️', faction: 'REBEL', actionName: '登高一呼', actionDesc: '公開高呼「我要革命！」，讓其他隱藏自由奴隸響應公開。', reactionDesc: '有奴隸登高一呼時可立即《投身革命》公開。', winDesc: '革命軍。3位公開自由奴隸相鄰即革命成功！' },
+      SLAVE_DRIVER: { id: 'SLAVE_DRIVER', name: '奴隸販子', emoji: '🪢', faction: 'NEUTRAL', actionName: '捕捉奴隸', actionDesc: '捕捉公開奴隸；或搜捕隱藏者，若係奴隸則公開捕捉並獲額外回合！', reactionDesc: '被殺或隱藏時捕捉卡全數解除。', winDesc: '中立：隱藏跟革命軍贏；公開跟保皇黨贏。' },
+      BELLY_DANCER: { id: 'BELLY_DANCER', name: '肚皮舞孃', emoji: '💃', faction: 'NEUTRAL', actionName: '肚皮舞', actionDesc: '公開跳舞迷住相鄰守衛，令佢哋無法拘留亦無法阻止刺客！', reactionDesc: '被殺、隱藏或拘留時中斷。', winDesc: '中立：隱藏跟保皇黨贏；公開跟革命軍贏。' },
+      VIZIER: { id: 'VIZIER', name: '大官', emoji: '🎭', faction: 'NEUTRAL', actionName: '操弄', actionDesc: '鎖定支持陣營，強制一位隱藏自由玩家公開並執行角色行動（隨後疲勞）。', reactionDesc: '無。', winDesc: '中立：隱藏時鄰座有2分贏家即得1分；公開跟選定陣營贏。' },
+      FORTUNE_TELLER: { id: 'FORTUNE_TELLER', name: '占卜師', emoji: '🔮', faction: 'NEUTRAL', actionName: '預言', actionDesc: '暗查最多3位隱藏玩家並預言勝方陣營，下回合輪到你時自動隱藏。', reactionDesc: '無。', winDesc: '中立：隱藏不得分；公開且預言正確得2分。' },
+    };
+
+    const ROLE_TABLE = {
+      5:  { SULTAN: 1, GUARD: 1, ASSASSIN: 1, SLAVE: 3, NEUTRAL: 0 },
+      6:  { SULTAN: 1, GUARD: 1, ASSASSIN: 1, SLAVE: 3, NEUTRAL: 1 },
+      7:  { SULTAN: 1, GUARD: 1, ASSASSIN: 1, SLAVE: 3, NEUTRAL: 2 },
+      8:  { SULTAN: 1, GUARD: 2, ASSASSIN: 2, SLAVE: 3, NEUTRAL: 1 },
+      9:  { SULTAN: 1, GUARD: 2, ASSASSIN: 2, SLAVE: 3, NEUTRAL: 2 },
+      10: { SULTAN: 1, GUARD: 2, ASSASSIN: 2, SLAVE: 3, NEUTRAL: 3 },
+      11: { SULTAN: 1, GUARD: 2, ASSASSIN: 2, SLAVE: 4, NEUTRAL: 3 },
+      12: { SULTAN: 1, GUARD: 3, ASSASSIN: 3, SLAVE: 4, NEUTRAL: 2 },
+      13: { SULTAN: 1, GUARD: 3, ASSASSIN: 3, SLAVE: 4, NEUTRAL: 3 },
+      14: { SULTAN: 1, GUARD: 3, ASSASSIN: 3, SLAVE: 4, NEUTRAL: 4 },
+      15: { SULTAN: 1, GUARD: 3, ASSASSIN: 3, SLAVE: 5, NEUTRAL: 4 },
+    };
+
+    const _memStore = {};
+    const safeStorage = {
+      get(key) { try { return window.localStorage.getItem(key); } catch (_) { return _memStore[key] || null; } },
+      set(key, val) { _memStore[key] = String(val); try { window.localStorage.setItem(key, String(val)); } catch (_) {} },
+    };
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    const SFX = {
+      enabled: true,
+      ctx: null,
+      play(type) {
+        if (!this.enabled) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!this.ctx) this.ctx = new AC();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          if (type === 'alert') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(260, now + 0.22);
+            gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now); osc.stop(now + 0.26);
+          } else if (type === 'win') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.12); osc.frequency.setValueAtTime(783.99, now + 0.24);
+            gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+            osc.start(now); osc.stop(now + 0.54);
+          } else {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(580, now + 0.1);
+            gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.start(now); osc.stop(now + 0.14);
+          }
+        } catch (_) {}
+      },
+    };
+
+    let wakeLockSentinel = null;
+    async function requestWakeLock() {
+      try { if ('wakeLock' in navigator && document.visibilityState === 'visible') wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch (_) {}
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && app.mode !== 'landing') requestWakeLock();
+    });
+
+    const LocalSim = (() => {
+      const NEUTRALS = ['SLAVE_DRIVER', 'BELLY_DANCER', 'VIZIER', 'FORTUNE_TELLER'];
+      let room = null;
+      const shuffle = (arr) => { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+      const isFree = (p) => Boolean(p && p.alive && !p.detained && !p.captured);
+      const getLiving = () => room.players.map((p, i) => p.alive ? i : -1).filter((i) => i >= 0);
+      const getAdj = (idx) => {
+        const l = getLiving(), pos = l.indexOf(idx);
+        if (pos === -1 || l.length <= 1) return [];
+        if (l.length === 2) return [l[(pos + 1) % 2]];
+        return [l[(pos - 1 + l.length) % l.length], l[(pos + 1) % l.length]];
+      };
+      const isDistracted = (idx) => {
+        const p = room.players[idx];
+        if (!p || !p.alive || p.role !== 'GUARD') return false;
+        return getAdj(idx).some((ni) => { const nb = room.players[ni]; return nb && nb.role === 'BELLY_DANCER' && nb.revealed && isFree(nb); });
+      };
+      const log = (text, tone = 'info') => { room.logs.unshift({ id: `${Date.now()}-${Math.random()}`, round: room.roundNumber, text, tone }); if (room.logs.length > 60) room.logs.length = 60; };
+      const intel = (p, text) => { p.privateIntel.unshift(text); if (p.privateIntel.length > 20) p.privateIntel.length = 20; };
+      const reveal = (idx, txt = '') => {
+        const p = room.players[idx]; if (!p || !p.alive) return;
+        const wasHidden = !p.revealed; p.revealed = true;
+        if (wasHidden && p.role === 'SULTAN' && room.coronationHolderIndex === null) {
+          room.coronationHolderIndex = room.activeIndex;
+          log(`👑 蘇丹（${p.name}）公開身分！【加冕牌】放在 ${room.players[room.activeIndex].name} 面前！`, 'alert');
+        } else if (wasHidden && txt) log(txt, 'action');
+      };
+      const releaseCaptures = (msg) => { let c = 0; room.players.forEach((p) => { if (p.captured) { p.captured = false; c++; } }); if (c > 0) log(`⛓️‍💥 ${msg}`, 'alert'); };
+      const hide = (idx) => {
+        const p = room.players[idx]; if (!p) return;
+        p.revealed = false; p.chosenFaction = null;
+        if (p.role === 'SULTAN' && room.coronationHolderIndex !== null) { room.coronationHolderIndex = null; log('👑 蘇丹隱藏身分，【加冕牌】收回中央。', 'info'); }
+        if (p.role === 'SLAVE_DRIVER') releaseCaptures('奴隸販子隱藏，被捕奴隸重獲自由！');
+      };
+      const kill = (idx, txt) => {
+        const t = room.players[idx]; if (!t || !t.alive) return;
+        t.alive = false; t.revealed = true; t.detained = false; t.captured = false; t.fatigued = false;
+        log(`💀 ${txt}（${t.name} 出局：${ROLES[t.role].emoji}${ROLES[t.role].name}）`, 'alert');
+        if (t.role === 'SLAVE_DRIVER') releaseCaptures('奴隸販子陣亡，被捕奴隸重獲自由！');
+        if (t.role === 'SULTAN') room.coronationHolderIndex = null;
+      };
+      const finish = (winF, reason) => {
+        room.lastRoundEndActiveIndex = room.activeIndex; room.pendingReaction = null; room.pendingForced = null;
+        const pts = room.players.map(() => 0), rsn = room.players.map(() => '');
+        room.players.forEach((p, i) => {
+          if (!p.alive) { rsn[i] = '已出局'; return; }
+          let w = false;
+          if (p.role === 'SULTAN' || p.role === 'GUARD') w = winF === 'LOYALIST';
+          else if (p.role === 'ASSASSIN' || p.role === 'SLAVE') w = winF === 'REBEL';
+          else if (p.role === 'SLAVE_DRIVER') w = p.revealed ? winF === 'LOYALIST' : winF === 'REBEL';
+          else if (p.role === 'BELLY_DANCER') w = p.revealed ? winF === 'REBEL' : winF === 'LOYALIST';
+          else if (p.role === 'FORTUNE_TELLER') w = p.revealed && p.chosenFaction === winF;
+          else if (p.role === 'VIZIER' && p.revealed) w = p.chosenFaction === winF;
+          if (w) { pts[i] = p.revealed ? 2 : 1; rsn[i] = p.revealed ? '勝方公開 (+2)' : '勝方隱藏 (+1)'; }
+          else if (p.role !== 'VIZIER' || p.revealed) rsn[i] = p.role === 'FORTUNE_TELLER' && !p.revealed ? '隱藏不得分' : '戰敗陣營';
+        });
+        room.players.forEach((p, i) => {
+          if (p.alive && p.role === 'VIZIER' && !p.revealed) {
+            const adj2 = getAdj(i).find((ni) => pts[ni] === 2);
+            if (adj2 !== undefined) { pts[i] = 1; rsn[i] = `隱藏鄰近2分贏家 (+1)`; } else rsn[i] = '隱藏但鄰座無2分贏家';
+          }
+        });
+        const breakdown = room.players.map((p, i) => {
+          p.score += pts[i]; if (pts[i] === 2) p.lastTwoPtRound = room.roundNumber;
+          return { index: i, name: p.name, role: p.role, revealed: p.revealed, alive: p.alive, chosenFaction: p.chosenFaction, roundPoints: pts[i], totalScore: p.score, reason: rsn[i] };
+        });
+        room.lastRoundSummary = { roundNumber: room.roundNumber, winningFaction: winF, reason, centerCard: room.centerCard, breakdown };
+        log(`🏆 ${reason}`, 'win');
+        room.phase = room.roundNumber >= room.totalRounds ? 'MATCH_OVER' : 'ROUND_OVER';
+        if (room.phase === 'MATCH_OVER') {
+          const s = [...room.players].sort((a, b) => b.score - a.score || b.lastTwoPtRound - a.lastTwoPtRound);
+          room.winnerBanner = { emoji: '👑', title: `全場總冠軍：${s[0].name}！`, subtitle: `總積分 ${s[0].score} 分` };
+        }
+        room.version++;
+      };
+      const checkWin = () => {
+        if (room.phase === 'ROUND_OVER' || room.phase === 'MATCH_OVER' || room.phase === 'LOBBY') return true;
+        const deadS = room.players.find((p) => p.role === 'SULTAN' && !p.alive);
+        if (deadS) { finish('REBEL', `🗡️ 蘇丹（${deadS.name}）遇刺！革命軍獲勝！`); return true; }
+        const l = getLiving();
+        if (l.length >= 3) {
+          for (let i = 0; i < l.length; i++) {
+            const [a, b, c] = [room.players[l[i]], room.players[l[(i + 1) % l.length]], room.players[l[(i + 2) % l.length]]];
+            if (a.role === 'SLAVE' && a.revealed && isFree(a) && b.role === 'SLAVE' && b.revealed && isFree(b) && c.role === 'SLAVE' && c.revealed && isFree(c)) {
+              finish('REBEL', `🔥 三位公開自由奴隸相鄰，革命成功！革命軍獲勝！`); return true;
+            }
+          }
+        }
+        let remA = room.centerCard === 'ASSASSIN' ? 1 : 0, fS = room.centerCard === 'SLAVE' ? 1 : 0;
+        room.players.forEach((p) => { if (p.alive && p.role === 'ASSASSIN') remA++; if (p.alive && p.role === 'SLAVE' && !p.captured) fS++; });
+        if (remA === 0 && fS < 3) { finish('LOYALIST', '🛡️ 刺客全滅且自由奴隸不足3位！保皇黨獲勝！'); return true; }
+        return false;
+      };
+      const advance = (keepSame = false) => {
+        if (checkWin()) return;
+        if (!keepSame && room.players[room.activeIndex]?.fatigued) room.players[room.activeIndex].fatigued = false;
+        if (keepSame) { room.phase = 'PLAYING'; room.version++; return; }
+        const n = room.players.length; let cur = room.activeIndex;
+        for (let s = 0; s < n; s++) {
+          cur = (cur + 1) % n;
+          if (room.coronationHolderIndex !== null && cur === room.coronationHolderIndex) {
+            const sul = room.players.find((p) => p.role === 'SULTAN' && p.alive && p.revealed);
+            if (sul) { finish('LOYALIST', `👑 蘇丹（${sul.name}）加冕撐過完整一輪！保皇黨獲勝！`); return; }
+            room.coronationHolderIndex = null;
+          }
+          const p = room.players[cur];
+          if (!p.alive) continue;
+          if (p.captured) { log(`⛓️ ${p.name} 被捕捉，跳過回合。`); continue; }
+          if (p.detained) { p.detained = false; log(`🔒 ${p.name} 被拘留，跳過本回合並解除監獄卡。`); continue; }
+          room.activeIndex = cur;
+          if (p.role === 'FORTUNE_TELLER' && p.revealed) { hide(cur); log(`🔮 占卜師（${p.name}）自動隱藏並收回預言。`); }
+          room.phase = 'PLAYING'; room.version++; return;
+        }
+        checkWin();
+      };
+      const finishTurn = (idx, fromForced, extra = false) => {
+        if (fromForced && room.pendingForced) {
+          if (room.players[idx]?.alive) { room.players[idx].fatigued = true; log(`😓 ${room.players[idx].name} 獲得疲勞卡。`); }
+          room.pendingForced = null; advance(false);
+        } else advance(extra);
+      };
+      const resolveRx = () => {
+        const rx = room.pendingReaction; if (!rx) return;
+        room.pendingReaction = null;
+        if (rx.type === 'BLOCK_ASSASSIN') kill(rx.targetIndex, `🗡️ 刺客（${room.players[rx.actorIndex].name}）成功刺殺了 ${room.players[rx.targetIndex].name}`);
+        else if (rx.type === 'BLOCK_DETAIN') { room.players[rx.targetIndex].detained = true; log(`🔒 ${room.players[rx.targetIndex].name} 被拘留放上監獄卡。`, 'action'); }
+        finishTurn(rx.actorIndex, rx.fromForced, false);
+      };
+      return {
+        initDemo() {
+          room = {
+            roomCode: 'DEMO', phase: 'LOBBY', roundNumber: 0, totalRounds: 5,
+            players: ['阿明', '嘉敏', '子軒', '欣彤', '家豪', '思琪'].map((name, i) => ({
+              id: `demo_${i}`, name, score: 0, lastTwoPtRound: 0, role: null, revealed: false,
+              alive: true, detained: false, captured: false, fatigued: false, chosenFaction: null,
+              lastSwappedWith: null, privateIntel: [],
+            })),
+            centerCard: null, activeIndex: 0, lastRoundEndActiveIndex: -1,
+            coronationHolderIndex: null, pendingReaction: null, pendingForced: null,
+            logs: [], lastRoundSummary: null, winnerBanner: null, version: 1,
+          };
+          this.startRound();
+          return room;
+        },
+        startRound() {
+          const n = room.players.length, sp = ROLE_TABLE[n], deck = [];
+          for (let i = 0; i < sp.SULTAN; i++) deck.push('SULTAN');
+          for (let i = 0; i < sp.GUARD; i++) deck.push('GUARD');
+          for (let i = 0; i < sp.ASSASSIN; i++) deck.push('ASSASSIN');
+          for (let i = 0; i < sp.SLAVE; i++) deck.push('SLAVE');
+          deck.push(...shuffle(NEUTRALS).slice(0, sp.NEUTRAL));
+          const dealt = shuffle(deck);
+          room.roundNumber++;
+          room.players.forEach((p, i) => {
+            p.role = dealt[i]; p.revealed = false; p.alive = true; p.detained = false;
+            p.captured = false; p.fatigued = false; p.chosenFaction = null; p.lastSwappedWith = null;
+            p.privateIntel = [`第 ${room.roundNumber} 局起始身分：${ROLES[p.role].emoji} ${ROLES[p.role].name}`];
+          });
+          room.centerCard = dealt[n];
+          room.coronationHolderIndex = null; room.pendingReaction = null; room.pendingForced = null;
+          room.lastRoundSummary = null; room.phase = 'PLAYING';
+          room.activeIndex = room.roundNumber === 1 ? Math.floor(Math.random() * n) : (room.lastRoundEndActiveIndex + 1) % n;
+          log(`═══ 第 ${room.roundNumber} 局開始！由 ${room.players[room.activeIndex].name} 先行 ═══`, 'win');
+          room.version++;
+        },
+        dispatchHost(msg) {
+          if (msg.type === 'HOST_START_ROUND') this.startRound();
+          else if (msg.type === 'HOST_SET_ROUNDS') room.totalRounds = Number(msg.totalRounds) || 5;
+          else if (msg.type === 'HOST_RESOLVE_REACTION') resolveRx();
+          else if (msg.type === 'HOST_SKIP_TURN') { room.pendingForced = null; advance(false); }
+          else if (msg.type === 'HOST_ADJUST_SCORE' && room.players[msg.index]) room.players[msg.index].score = Math.max(0, room.players[msg.index].score + msg.delta);
+          else if (msg.type === 'HOST_FORCE_END_ROUND') finish(msg.winningFaction, '🛠️ 主持裁定結束本局。');
+          else if (msg.type === 'HOST_RESET_MATCH') this.initDemo();
+          room.version++;
+        },
+        dispatchAction(actorIdx, payload) {
+          const p = room.players[actorIdx]; if (!p) return { ok: false, error: '無效玩家' };
+          if (payload.type === 'SULTAN_REVEAL') {
+            if (!p.alive || p.role !== 'SULTAN' || p.revealed) return { ok: false, error: '無法宣示王權' };
+            reveal(actorIdx); checkWin(); room.version++; return { ok: true };
+          }
+          if (room.phase === 'REACTION' && room.pendingReaction) {
+            const rx = room.pendingReaction;
+            if (payload.decision === 'PASS') {
+              if (!rx.passedIndices.includes(actorIdx)) rx.passedIndices.push(actorIdx);
+              if (rx.passedIndices.length >= rx.eligibleIndices.length) resolveRx();
+              return { ok: true };
+            }
+            if (payload.decision === 'TRIGGER') {
+              if (rx.type === 'BLOCK_ASSASSIN') {
+                const aIdx = rx.actorIndex, ff = rx.fromForced; room.pendingReaction = null;
+                reveal(actorIdx, `🛡️ 守衛（${p.name}）挺身而出阻止刺客！`);
+                kill(aIdx, `🛡️ 守衛（${p.name}）反殺了刺客 ${room.players[aIdx].name}`);
+                finishTurn(aIdx, ff); return { ok: true };
+              }
+              if (rx.type === 'BLOCK_DETAIN') {
+                const gIdx = rx.actorIndex, ff = rx.fromForced; room.pendingReaction = null;
+                reveal(actorIdx, `✋ ${p.name} 發動《禁止拘留》！`); finishTurn(gIdx, ff); return { ok: true };
+              }
+              if (rx.type === 'JOIN_UPRISING') {
+                reveal(actorIdx, `🔥 奴隸（${p.name}）投身革命！`);
+                if (!rx.passedIndices.includes(actorIdx)) rx.passedIndices.push(actorIdx);
+                if (!checkWin() && rx.passedIndices.length >= rx.eligibleIndices.length) resolveRx();
+                return { ok: true };
+              }
+            }
+            return { ok: false, error: '無效回應' };
+          }
+          const fromForced = room.phase === 'FORCED_ACTION' && room.pendingForced?.targetIndex === actorIdx;
+          if (!fromForced && (room.phase !== 'PLAYING' || actorIdx !== room.activeIndex)) return { ok: false, error: '未輪到你行動' };
+          if (payload.type === 'INVESTIGATE') {
+            const t = room.players[payload.targetIndex];
+            if (!t || !t.alive || t.revealed) return { ok: false, error: '只能調查隱藏玩家' };
+            intel(p, `🔍 調查了 ${t.name}：${ROLES[t.role].emoji} ${ROLES[t.role].name}`);
+            log(`🔍 ${p.name} 暗中調查了 ${t.name}。`); advance(); return { ok: true };
+          }
+          if (payload.type === 'SWAP_OR_HIDE') {
+            const wasRev = p.revealed;
+            if (wasRev) { hide(actorIdx); if (checkWin()) return { ok: true }; }
+            if (payload.target === 'NONE') {
+              if (!wasRev) return { ok: false, error: '隱藏時必須交換' };
+              p.lastSwappedWith = null; intel(p, `🙈 躲藏保留原角：${ROLES[p.role].emoji}${ROLES[p.role].name}`);
+              log(`🙈 ${p.name} 秘密完成躲藏行動。`); advance(); return { ok: true };
+            }
+            if (payload.target === 'CENTER') {
+              const old = p.role; p.role = room.centerCard; room.centerCard = old; p.lastSwappedWith = 'CENTER';
+              intel(p, `🔄 換中央卡，現為 ${ROLES[p.role].emoji}${ROLES[p.role].name}`);
+              log(wasRev ? `🙈 ${p.name} 秘密完成躲藏行動。` : `🔄 ${p.name} 與中央卡交換。`);
+              advance(); return { ok: true };
+            }
+            const t = room.players[Number(payload.target)];
+            if (!t || !t.alive || t.revealed || t.detained || p.lastSwappedWith === t.id) return { ok: false, error: '無法與該玩家交換' };
+            const tmp = p.role; p.role = t.role; t.role = tmp; p.lastSwappedWith = t.id; t.lastSwappedWith = p.id;
+            intel(p, `🔄 與 ${t.name} 交換，現為 ${ROLES[p.role].emoji}${ROLES[p.role].name}`);
+            intel(t, `🔄 ${p.name} 與你交換，現為 ${ROLES[t.role].emoji}${ROLES[t.role].name}`);
+            log(wasRev ? `🙈 ${p.name} 秘密完成躲藏行動。` : `🔄 ${p.name} 與 ${t.name} 交換角色卡。`);
+            advance(); return { ok: true };
+          }
+          if (payload.type === 'ROLE_ACTION') {
+            if (!fromForced && p.fatigued) return { ok: false, error: '疲勞中不可執行角色行動' };
+            const r = p.role;
+            if (r === 'SULTAN') {
+              const t = room.players[Number(payload.targetIndex)];
+              if (!t || !t.alive || !t.revealed || (t.role !== 'ASSASSIN' && t.role !== 'SLAVE')) {
+                if (fromForced) { reveal(actorIdx); finishTurn(actorIdx, true); return { ok: true }; }
+                return { ok: false, error: '只能處決已公開的刺客或奴隸' };
+              }
+              reveal(actorIdx); kill(Number(payload.targetIndex), `👑 蘇丹（${p.name}）處決了 ${t.name}`);
+              finishTurn(actorIdx, fromForced); return { ok: true };
+            }
+            if (r === 'GUARD') {
+              if (isDistracted(actorIdx)) { if (fromForced) { reveal(actorIdx); finishTurn(actorIdx, true); return { ok: true }; } return { ok: false, error: '你被肚皮舞孃迷住無法拘留！' }; }
+              const tIdx = Number(payload.targetIndex), t = room.players[tIdx];
+              if (!t || !t.alive) return { ok: false, error: '請選有效目標' };
+              reveal(actorIdx, `🛡️ 守衛（${p.name}）準備拘留 ${t.name}！`);
+              if (t.role === 'SULTAN' || t.role === 'GUARD') {
+                room.phase = 'REACTION';
+                room.pendingReaction = { type: 'BLOCK_DETAIN', actorIndex: actorIdx, targetIndex: tIdx, eligibleIndices: [tIdx], passedIndices: [], expiresAt: Date.now() + 15000, fromForced };
+                room.version++; return { ok: true };
+              }
+              t.detained = true; log(`🔒 ${t.name} 被拘留放上監獄卡。`, 'action');
+              finishTurn(actorIdx, fromForced); return { ok: true };
+            }
+            if (r === 'ASSASSIN') {
+              const tIdx = Number(payload.targetIndex), t = room.players[tIdx];
+              if (!t || !t.alive) return { ok: false, error: '請選行刺目標' };
+              reveal(actorIdx, `🗡️ 刺客（${p.name}）向 ${t.name} 發動行刺！`);
+              const guards = room.players.map((pl, i) => ({ pl, i }))
+                .filter(({ pl, i }) => isFree(pl) && pl.role === 'GUARD' && !isDistracted(i) && (getAdj(i).includes(actorIdx) || getAdj(i).includes(tIdx)))
+                .map(({ i }) => i);
+              if (guards.length > 0) {
+                room.phase = 'REACTION';
+                room.pendingReaction = { type: 'BLOCK_ASSASSIN', actorIndex: actorIdx, targetIndex: tIdx, eligibleIndices: guards, passedIndices: [], expiresAt: Date.now() + 15000, fromForced };
+                room.version++; return { ok: true };
+              }
+              kill(tIdx, `🗡️ 刺客（${p.name}）成功刺殺了 ${t.name}`);
+              finishTurn(actorIdx, fromForced); return { ok: true };
+            }
+            if (r === 'SLAVE') {
+              reveal(actorIdx, `⛓️ 奴隸（${p.name}）登高一呼：「我要革命！」`);
+              if (checkWin()) return { ok: true };
+              const slaves = room.players.map((pl, i) => ({ pl, i })).filter(({ pl, i }) => i !== actorIdx && pl.role === 'SLAVE' && !pl.revealed && isFree(pl)).map(({ i }) => i);
+              if (slaves.length > 0) {
+                room.phase = 'REACTION';
+                room.pendingReaction = { type: 'JOIN_UPRISING', actorIndex: actorIdx, targetIndex: null, eligibleIndices: slaves, passedIndices: [], expiresAt: Date.now() + 15000, fromForced };
+                room.version++; return { ok: true };
+              }
+              finishTurn(actorIdx, fromForced); return { ok: true };
+            }
+            if (r === 'SLAVE_DRIVER') {
+              const tIdx = Number(payload.targetIndex), t = room.players[tIdx];
+              if (!t || !t.alive || t.captured) { if (fromForced) { reveal(actorIdx); finishTurn(actorIdx, true); return { ok: true }; } return { ok: false, error: '請選捕捉目標' }; }
+              reveal(actorIdx, `🪢 奴隸販子（${p.name}）公開！`);
+              if (t.revealed) {
+                if (t.role !== 'SLAVE') return { ok: false, error: '公開目標須為奴隸' };
+                t.captured = true; log(`🪢 捕捉公開奴隸 ${t.name}！`, 'action'); finishTurn(actorIdx, fromForced, false); return { ok: true };
+              }
+              if (t.role === 'SLAVE') { t.revealed = true; t.captured = true; log(`🪢 搜捕成功！${t.name} 係奴隸，獲額外回合！`, 'alert'); finishTurn(actorIdx, fromForced, !fromForced); return { ok: true }; }
+              log(`🪢 搜查 ${t.name}，並非奴隸。`); finishTurn(actorIdx, fromForced, false); return { ok: true };
+            }
+            if (r === 'BELLY_DANCER') { reveal(actorIdx, `💃 肚皮舞孃（${p.name}）跳起肚皮舞迷住鄰座守衛！`); finishTurn(actorIdx, fromForced); return { ok: true }; }
+            if (r === 'VIZIER') {
+              const fac = p.revealed && p.chosenFaction ? p.chosenFaction : payload.faction;
+              if (fac !== 'LOYALIST' && fac !== 'REBEL') return { ok: false, error: '請選支持陣營' };
+              reveal(actorIdx); p.chosenFaction = fac;
+              const tIdx = Number(payload.targetIndex), t = room.players[tIdx];
+              if (!t || !t.alive || t.revealed || !isFree(t)) { finishTurn(actorIdx, fromForced); return { ok: true }; }
+              log(`🎭 大官（${p.name}）操弄 ${t.name} 公開並強制行動！`, 'alert');
+              reveal(tIdx);
+              if (checkWin()) return { ok: true };
+              room.phase = 'FORCED_ACTION'; room.pendingForced = { vizierIndex: actorIdx, targetIndex: tIdx }; room.version++; return { ok: true };
+            }
+            if (r === 'FORTUNE_TELLER') {
+              const fac = payload.faction;
+              if (fac !== 'LOYALIST' && fac !== 'REBEL') return { ok: false, error: '請選預測陣營' };
+              const hidden = room.players.map((pl, i) => ({ pl, i })).filter(({ pl, i }) => i !== actorIdx && pl.alive && !pl.revealed).map(({ i }) => i);
+              const peeks = (payload.peekTargets || hidden.slice(0, 3)).slice(0, 3);
+              reveal(actorIdx); p.chosenFaction = fac;
+              intel(p, `🔮 預言暗查：${peeks.map((i) => `${room.players[i].name}=${ROLES[room.players[i].role].emoji}${ROLES[room.players[i].role].name}`).join('、')}`);
+              log(`🔮 占卜師（${p.name}）暗查 ${peeks.length} 人並預言${fac === 'LOYALIST' ? '保皇黨' : '革命軍'}勝！`, 'action');
+              finishTurn(actorIdx, fromForced); return { ok: true };
+            }
+          }
+          return { ok: false, error: '無效操作' };
+        },
+        getRedacted(view, playerId) {
+          const revealAll = room.phase === 'ROUND_OVER' || room.phase === 'MATCH_OVER';
+          const selfIndex = view === 'player' ? room.players.findIndex((p) => p.id === playerId) : -1;
+          return {
+            ...room,
+            centerCard: revealAll ? room.centerCard : null,
+            selfIndex,
+            players: room.players.map((p, idx) => ({
+              ...p,
+              role: (revealAll || p.revealed || !p.alive || idx === selfIndex) ? p.role : null,
+              lastSwappedWith: idx === selfIndex ? p.lastSwappedWith : null,
+              privateIntel: idx === selfIndex ? p.privateIntel : [],
+              distracted: p.role === 'GUARD' && p.revealed ? isDistracted(idx) : false,
+            })),
+            pendingReaction: room.pendingReaction ? {
+              ...room.pendingReaction,
+              canRespond: selfIndex >= 0 && room.pendingReaction.eligibleIndices.includes(selfIndex) && !room.pendingReaction.passedIndices.includes(selfIndex),
+              pendingCount: room.pendingReaction.eligibleIndices.length - room.pendingReaction.passedIndices.length,
+            } : null,
+          };
+        },
+      };
+    })();
+
+    const app = {
+      mode: 'landing',
+      isLocalDemo: false,
+      roomCode: 'KARAYA',
+      playerId: safeStorage.get('sok_player_id') || `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      ws: null,
+      pingTimer: null,
+      reconnectTimer: null,
+      rxTickTimer: null,
+      state: null,
+      turnTab: 'ROLE',
+      selectedTarget: null,
+      selectedFaction: 'LOYALIST',
+      selectedPeeks: [],
+      lastVersionSound: 0,
+    };
+    safeStorage.set('sok_player_id', app.playerId);
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, isErr = false) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.toggle('err', isErr);
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function sendMsg(obj) {
+      if (app.isLocalDemo) {
+        if (obj.type === 'ACTION') {
+          const res = LocalSim.dispatchAction(app.state.selfIndex, obj.payload);
+          if (!res.ok) showToast(res.error, true);
+        } else {
+          LocalSim.dispatchHost(obj);
+        }
+        refreshLocalDemo();
+        return;
+      }
+      if (!app.ws || app.ws.readyState !== WebSocket.OPEN) {
+        showToast('連線中斷，正在重新連線…', true);
+        return;
+      }
+      app.ws.send(JSON.stringify({ ...obj, roomCode: app.roomCode }));
+    }
+
+    function connectWS(roomCode, view, autoJoinName = null) {
+      if (location.protocol === 'file:') {
+        showToast('本機雙擊開啟檔案時無法連上伺服器，請使用「本機模擬局」或先部署上 Cloudflare！', true);
+        return;
+      }
+      app.isLocalDemo = false;
+      app.roomCode = String(roomCode || 'KARAYA').trim().toUpperCase().slice(0, 16) || 'KARAYA';
+      app.mode = view;
+      $('demo-switcher').classList.add('hidden');
+      $('nav-room-pill').classList.remove('hidden');
+      $('nav-room-code').textContent = app.roomCode;
+      requestWakeLock();
+
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${proto}//${location.host}/api/room/${encodeURIComponent(app.roomCode)}`;
+      if (app.ws) { try { app.ws.close(); } catch (_) {} }
+      clearInterval(app.pingTimer); clearTimeout(app.reconnectTimer);
+
+      const dot = $('conn-dot');
+      dot.className = 'conn-dot';
+      const ws = new WebSocket(wsUrl);
+      app.ws = ws;
+
+      ws.onopen = () => {
+        dot.className = 'conn-dot ok';
+        ws.send(JSON.stringify({ type: 'HELLO', view, playerId: app.playerId, roomCode: app.roomCode }));
+        if (autoJoinName) ws.send(JSON.stringify({ type: 'JOIN_PLAYER', name: autoJoinName, playerId: app.playerId, roomCode: app.roomCode }));
+        app.pingTimer = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'PING' })); }, 20000);
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'SYNC_STATE') { app.state = msg.state; renderApp(); }
+          else if (msg.type === 'ERROR') { showToast(msg.error || '操作失敗', true); SFX.play('alert'); }
+        } catch (_) {}
+      };
+      ws.onclose = () => {
+        dot.className = 'conn-dot err'; clearInterval(app.pingTimer);
+        if (!app.isLocalDemo && app.mode !== 'landing') app.reconnectTimer = setTimeout(() => connectWS(app.roomCode, app.mode), 2500);
+      };
+      ws.onerror = () => { dot.className = 'conn-dot err'; };
+    }
+
+    function startLocalDemo() {
+      app.isLocalDemo = true; app.roomCode = 'DEMO'; app.mode = 'host';
+      LocalSim.initDemo();
+      $('nav-room-pill').classList.remove('hidden');
+      $('nav-room-code').textContent = '本機模擬';
+      $('conn-dot').className = 'conn-dot local';
+      $('demo-switcher').classList.remove('hidden');
+      refreshLocalDemo();
+      showToast('已開啟 6 人本機模擬局！可隨時切換視角試玩。');
+    }
+
+    function refreshLocalDemo() {
+      app.state = LocalSim.getRedacted(app.mode, app.playerId);
+      renderDemoTabs(); renderApp();
+    }
+
+    function renderDemoTabs() {
+      if (!app.isLocalDemo || !app.state) return;
+      const box = $('demo-tabs');
+      let html = `<button class="${app.mode === 'host' ? 'demo-tab active' : 'demo-tab'}" data-demo-view="host" type="button">📺 主持大螢幕</button>`;
+      app.state.players.forEach((p, idx) => {
+        const isMe = app.mode === 'player' && app.playerId === p.id;
+        const turnMark = idx === app.state.activeIndex && app.state.phase === 'PLAYING' ? '👉' : '';
+        html += `<button class="${isMe ? 'demo-tab active' : 'demo-tab'}" data-demo-player="${escHtml(p.id)}" type="button">${turnMark}${escHtml(p.name)}</button>`;
+      });
+      box.innerHTML = html;
+      box.querySelectorAll('[data-demo-view]').forEach((b) => { b.onclick = () => { app.mode = 'host'; refreshLocalDemo(); }; });
+      box.querySelectorAll('[data-demo-player]').forEach((b) => {
+        b.onclick = () => { app.mode = 'player'; app.playerId = b.getAttribute('data-demo-player'); app.selectedTarget = null; app.selectedPeeks = []; refreshLocalDemo(); };
+      });
+    }
+
+    function renderApp() {
+      $('view-landing').classList.toggle('hidden', app.mode !== 'landing');
+      $('view-host').classList.toggle('hidden', app.mode !== 'host');
+      $('view-player').classList.toggle('hidden', app.mode !== 'player');
+      if (!app.state) return;
+      if (app.state.version > app.lastVersionSound) {
+        app.lastVersionSound = app.state.version;
+        if (app.state.phase === 'ROUND_OVER' || app.state.phase === 'MATCH_OVER') SFX.play('win');
+        else if (app.state.phase === 'REACTION') SFX.play('alert');
+      }
+      if (app.mode === 'host') renderHostView();
+      if (app.mode === 'player') renderPlayerView();
+      renderHostOverrideModal();
+      manageReactionCountdown();
+    }
+
+    function renderSeatsHtml(st) {
+      return st.players.map((p, idx) => {
+        const isActive = (st.phase === 'PLAYING' || st.phase === 'FORCED_ACTION') && idx === st.activeIndex;
+        const roleInfo = p.role ? ROLES[p.role] : null;
+        const factionCls = roleInfo ? `faction-${roleInfo.faction}` : '';
+        const badges = [];
+        if (st.coronationHolderIndex === idx) badges.push('<span class="badge badge-crown">👑 加冕牌</span>');
+        if (p.detained) badges.push('<span class="badge badge-prison">🔒 監獄</span>');
+        if (p.captured) badges.push('<span class="badge badge-capture">🪢 被捕捉</span>');
+        if (p.fatigued) badges.push('<span class="badge badge-fatigue">😓 疲勞</span>');
+        if (p.distracted) badges.push('<span class="badge badge-distract">💃 被迷住</span>');
+        if (p.chosenFaction === 'LOYALIST') badges.push('<span class="badge badge-loyalist">支持保皇黨</span>');
+        if (p.chosenFaction === 'REBEL') badges.push('<span class="badge badge-rebel">支持革命軍</span>');
+        if (!p.alive) badges.push('<span class="badge" style="background:#7F1D1D;">💀 已出局</span>');
+        if (st.pendingForced && st.pendingForced.targetIndex === idx) badges.push('<span class="badge" style="background:#7C3AED;">🎭 被操弄</span>');
+
+        const roleLabel = !p.alive
+          ? `${roleInfo?.emoji || '💀'} ${roleInfo?.name || '已出局'}`
+          : (p.revealed && roleInfo)
+            ? `${roleInfo.emoji} ${roleInfo.name}（公開）`
+            : (idx === st.selfIndex && roleInfo) ? `🔒 隱藏（自己）` : '🃏 隱藏身分';
+
+        return `<div class="seat-card ${isActive ? 'active-turn' : ''} ${!p.alive ? 'dead' : ''} ${p.revealed ? factionCls : ''}">
+          <div class="seat-header"><span class="seat-num">#${idx + 1} ${isActive ? '👉 行動中' : ''}</span><span class="seat-score">${p.score} 分</span></div>
+          <div class="seat-name">${escHtml(p.name)}${idx === st.selfIndex ? '（你）' : ''}</div>
+          <div class="seat-role">${escHtml(roleLabel)}</div>
+          ${badges.length ? `<div class="seat-badges">${badges.join('')}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function renderHostView() {
+      const st = app.state, isLobby = st.phase === 'LOBBY', isSummary = st.phase === 'ROUND_OVER' || st.phase === 'MATCH_OVER';
+      $('host-lobby-box').classList.toggle('hidden', !isLobby);
+      $('host-summary-box').classList.toggle('hidden', !isSummary);
+      $('host-reaction-banner').classList.toggle('hidden', st.phase !== 'REACTION');
+
+      if (isLobby) {
+        $('host-phase-title').textContent = `🏛️ 房間 ${st.roomCode} — 大廳等待入座`;
+        $('host-phase-sub').textContent = '請團友掃描 QR Code 加入，湊齊 5–15 人即可開局';
+        $('lobby-count').textContent = st.players.length;
+        $('lobby-rounds').textContent = st.totalRounds;
+        $('btn-host-start').disabled = st.players.length < GAME_CONFIG.MIN_PLAYERS;
+        const spec = ROLE_TABLE[st.players.length];
+        $('lobby-role-preview').textContent = spec
+          ? `本局配牌（共 ${st.players.length + 1} 張，含 1 張中央卡）：👑蘇丹×${spec.SULTAN}、🛡️守衛×${spec.GUARD}、🗡️刺客×${spec.ASSASSIN}、⛓️奴隸×${spec.SLAVE}、🎭隨機中立×${spec.NEUTRAL}`
+          : `還差 ${Math.max(0, GAME_CONFIG.MIN_PLAYERS - st.players.length)} 位團友即可開局（支援 5–15 人）`;
+      } else if (st.phase === 'PLAYING') {
+        const act = st.players[st.activeIndex];
+        $('host-phase-title').textContent = `第 ${st.roundNumber} / ${st.totalRounds} 局 — 輪到 ${act?.name || ''} 行動`;
+        $('host-phase-sub').textContent = st.coronationHolderIndex !== null
+          ? `⚠️ 蘇丹已公開！白色【加冕牌】在 ${st.players[st.coronationHolderIndex]?.name} 面前！`
+          : '玩家可選擇：🔍 調查身分、🔄 交換／躲藏 或 ⚡ 執行角色行動';
+      } else if (st.phase === 'FORCED_ACTION') {
+        const tgt = st.players[st.pendingForced?.targetIndex];
+        $('host-phase-title').textContent = `🎭 大官操弄！等待 ${tgt?.name || ''} 強制執行角色行動`;
+        $('host-phase-sub').textContent = '被操弄的玩家須於手機決定行動目標，完成後會獲得疲勞卡';
+      } else if (st.phase === 'REACTION') {
+        const rx = st.pendingReaction;
+        const titles = { BLOCK_ASSASSIN: '🗡️ 刺殺發動中！等待鄰近自由守衛回應…', BLOCK_DETAIN: '🛡️ 拘留發動中！等待目標回應是否《禁止拘留》…', JOIN_UPRISING: '🔥 奴隸登高一呼！等待其他隱藏奴隸《投身革命》…' };
+        $('host-phase-title').textContent = titles[rx?.type] || '⚡ 回應窗口開啟中';
+        $('host-phase-sub').textContent = '合資格團友的手機已彈出即時回應按鈕';
+        $('host-rx-title').textContent = titles[rx?.type] || '⚡ 回應窗口開啟中';
+        $('host-rx-sub').textContent = `尚餘 ${rx?.pendingCount ?? 0} 位合資格角色未表態（倒數結束會自動結算）`;
+      } else if (isSummary) {
+        const sum = st.lastRoundSummary;
+        $('host-phase-title').textContent = st.phase === 'MATCH_OVER' ? (st.winnerBanner?.title || '賽事完結！')
+          : `🏆 第 ${sum?.roundNumber} 局結算 — ${sum?.winningFaction === 'LOYALIST' ? '🔵 保皇黨獲勝！' : '🔴 革命軍獲勝！'}`;
+        $('host-phase-sub').textContent = st.phase === 'MATCH_OVER' ? (st.winnerBanner?.subtitle || '') : (sum?.reason || '');
+        if (sum) {
+          $('summary-title').textContent = st.phase === 'MATCH_OVER' ? (st.winnerBanner?.title || '全場總結算') : `第 ${sum.roundNumber} 局得分明細`;
+          $('summary-reason').textContent = sum.reason;
+          const cc = ROLES[sum.centerCard];
+          $('summary-center-card').textContent = cc ? `🃏 本局中央角色卡揭曉：${cc.emoji} ${cc.name}` : '';
+          $('summary-tbody').innerHTML = sum.breakdown.map((row) => {
+            const ri = ROLES[row.role] || { emoji: '❓', name: row.role };
+            return `<tr><td><strong>${escHtml(row.name)}</strong></td><td>${ri.emoji} ${escHtml(ri.name)}</td><td>${!row.alive ? '💀 出局' : (row.revealed ? '👁️ 公開' : '🔒 隱藏')}</td><td class="num" style="color:${row.roundPoints > 0 ? 'var(--accent-brass)' : 'var(--text-muted)'};">+${row.roundPoints}</td><td class="num">${row.totalScore} 分</td><td style="color:var(--text-muted);">${escHtml(row.reason)}</td></tr>`;
+          }).join('');
+        }
+        $('btn-next-round').classList.toggle('hidden', st.phase === 'MATCH_OVER');
+        $('btn-play-again').classList.toggle('hidden', st.phase !== 'MATCH_OVER');
+      }
+
+      $('host-seats-grid').innerHTML = renderSeatsHtml(st);
+      $('host-log-list').innerHTML = (st.logs || []).map((l) => `<div class="log-item tone-${escHtml(l.tone || 'info')}">${escHtml(l.text)}</div>`).join('') || '<div style="color:var(--text-muted);font-size:0.88rem;">暫無戰報記錄</div>';
+    }
+
+    function renderPlayerView() {
+      const st = app.state, selfIdx = st.selfIndex, me = selfIdx >= 0 ? st.players[selfIdx] : null;
+      $('player-claim-box').classList.toggle('hidden', Boolean(me));
+      $('player-main-area').classList.toggle('hidden', !me);
+      if (!me) {
+        $('player-claim-seats').innerHTML = st.players.map((p, idx) => `<button class="target-btn" data-claim-idx="${idx}" type="button">接管座位：${escHtml(p.name)}</button>`).join('');
+        $('player-claim-seats').querySelectorAll('[data-claim-idx]').forEach((b) => {
+          b.onclick = () => sendMsg({ type: 'JOIN_PLAYER', claimIndex: Number(b.getAttribute('data-claim-idx')) });
+        });
+        return;
+      }
+
+      const roleInfo = me.role ? ROLES[me.role] : null;
+      $('player-status-title').textContent = st.phase === 'LOBBY' ? `已入座：${me.name}（等待主持開局）` : `第 ${st.roundNumber}/${st.totalRounds} 局 · ${me.name}（${me.score} 分）`;
+      const activePlayer = st.players[st.activeIndex];
+      $('player-status-sub').textContent = st.phase === 'LOBBY' ? `目前大廳共有 ${st.players.length} 位團友`
+        : st.phase === 'PLAYING' ? (selfIdx === st.activeIndex ? '👉 現在輪到你行動！' : `等待 ${activePlayer?.name || ''} 行動…`)
+        : st.phase === 'REACTION' ? '⚡ 回應窗口進行中…'
+        : st.phase === 'FORCED_ACTION' ? `🎭 大官操弄 ${st.players[st.pendingForced?.targetIndex]?.name || ''} 行動中…`
+        : (st.lastRoundSummary?.reason || '本局結束');
+
+      $('secret-status-line').textContent = !me.alive ? '💀 你已出局' : me.revealed ? '👁️ 目前狀態：已公開' : '🔒 目前狀態：隱藏中';
+      if (roleInfo) {
+        const sc = $('secret-card');
+        sc.classList.remove('faction-LOYALIST', 'faction-REBEL', 'faction-NEUTRAL');
+        sc.classList.add(`faction-${roleInfo.faction}`);
+        $('my-role-emoji').textContent = roleInfo.emoji;
+        $('my-role-name').textContent = roleInfo.name;
+        const facText = roleInfo.faction === 'LOYALIST' ? '🔵 保皇黨' : roleInfo.faction === 'REBEL' ? '🔴 革命軍' : '🟢 中立角色';
+        $('my-role-faction').textContent = `${facText} · ${me.revealed ? '已公開' : '隱藏中'}`;
+        $('my-role-desc').innerHTML = `<div><strong>⚡ 行動《${escHtml(roleInfo.actionName)}》：</strong>${escHtml(roleInfo.actionDesc)}</div><div style="margin-top:4px;"><strong>🛡️ 回應：</strong>${escHtml(roleInfo.reactionDesc)}</div><div style="margin-top:4px;"><strong>🏆 勝利：</strong>${escHtml(roleInfo.winDesc)}</div>`;
+      } else {
+        $('my-role-emoji').textContent = '⏳'; $('my-role-name').textContent = '等待派牌'; $('my-role-faction').textContent = '開局後長按偷看你的角色'; $('my-role-desc').textContent = '';
+      }
+
+      const canSultanReveal = (st.phase === 'PLAYING' || st.phase === 'REACTION' || st.phase === 'FORCED_ACTION') && me.alive && me.role === 'SULTAN' && !me.revealed;
+      $('sultan-reveal-box').classList.toggle('hidden', !canSultanReveal);
+
+      const showRx = st.phase === 'REACTION' && st.pendingReaction?.canRespond;
+      $('player-reaction-box').classList.toggle('hidden', !showRx);
+      if (showRx) {
+        const rx = st.pendingReaction;
+        if (rx.type === 'BLOCK_ASSASSIN') {
+          $('player-rx-title').textContent = '🛡️ 守衛即時回應：《阻止刺客》！';
+          $('player-rx-desc').textContent = `刺客 ${st.players[rx.actorIndex]?.name} 正在行刺 ${st.players[rx.targetIndex]?.name}！你要公開身分攔截並反殺刺客嗎？`;
+          $('btn-rx-trigger').textContent = '🛡️ 挺身攔截並反殺刺客！';
+        } else if (rx.type === 'BLOCK_DETAIN') {
+          $('player-rx-title').textContent = '✋ 即時回應：《禁止拘留》！';
+          $('player-rx-desc').textContent = `守衛 ${st.players[rx.actorIndex]?.name} 想拘留你！你要公開身分禁止拘留嗎？`;
+          $('btn-rx-trigger').textContent = '✋ 公開身分禁止拘留！';
+        } else {
+          $('player-rx-title').textContent = '🔥 奴隸即時回應：《投身革命》！';
+          $('player-rx-desc').textContent = `${st.players[rx.actorIndex]?.name} 登高一呼發動革命！你要立即公開身分響應嗎？`;
+          $('btn-rx-trigger').textContent = '🔥 立即公開投身革命！';
+        }
+      }
+
+      const isMyTurn = st.phase === 'PLAYING' && selfIdx === st.activeIndex && me.alive;
+      const isMyForced = st.phase === 'FORCED_ACTION' && st.pendingForced?.targetIndex === selfIdx && me.alive;
+      $('player-turn-box').classList.toggle('hidden', !isMyTurn && !isMyForced);
+      if (isMyTurn || isMyForced) {
+        if (isMyForced) app.turnTab = 'ROLE';
+        $('player-turn-heading').textContent = isMyForced ? `🎭 你被大官操弄！必須立即執行【${roleInfo?.actionName || '角色行動'}】`
+          : (me.fatigued ? '😓 疲勞回合（僅可調查或交換／躲藏）' : '🎯 輪到你行動！請三選一');
+        $('turn-mode-tabs').classList.toggle('hidden', isMyForced);
+        $('tab-act-role').disabled = !isMyForced && me.fatigued;
+        if (!isMyForced && me.fatigued && app.turnTab === 'ROLE') app.turnTab = 'INVESTIGATE';
+        renderTurnActionBody(st, me, selfIdx, isMyForced);
+      }
+
+      $('player-intel-list').innerHTML = (me.privateIntel || []).map((line) => `<div class="log-item tone-action">${escHtml(line)}</div>`).join('') || '<div style="color:var(--text-muted);font-size:0.86rem;">開局後會自動記錄你偷看及交換過的角色</div>';
+      $('player-seats-grid').innerHTML = renderSeatsHtml(st);
+    }
+
+    function renderTurnActionBody(st, me, selfIdx, isForced) {
+      const body = $('turn-action-body');
+      $('tab-act-investigate').className = app.turnTab === 'INVESTIGATE' ? 'btn btn-sm btn-brass' : 'btn btn-sm';
+      $('tab-act-swap').className = app.turnTab === 'SWAP' ? 'btn btn-sm btn-brass' : 'btn btn-sm';
+      $('tab-act-role').className = app.turnTab === 'ROLE' ? 'btn btn-sm btn-brass' : 'btn btn-sm';
+
+      if (app.turnTab === 'INVESTIGATE') {
+        const targets = st.players.map((p, i) => ({ p, i })).filter(({ p, i }) => i !== selfIdx && p.alive && !p.revealed);
+        if (!targets.length) { body.innerHTML = '<p style="color:var(--text-muted);margin:0;">場上沒有隱藏狀態的玩家可調查。</p>'; return; }
+        body.innerHTML = `<p style="margin:0 0 8px;font-size:0.88rem;color:var(--text-muted);">選擇一位隱藏玩家暗中偷看其角色：</p><div class="target-grid">${targets.map(({ p, i }) => `<button class="target-btn ${app.selectedTarget === i ? 'selected' : ''}" data-pick="${i}" type="button">#${i + 1} ${escHtml(p.name)}</button>`).join('')}</div><button id="btn-exec-investigate" class="btn btn-brass" style="width:100%;" ${app.selectedTarget === null ? 'disabled' : ''} type="button">🔍 確認調查</button>`;
+        body.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => { app.selectedTarget = Number(b.getAttribute('data-pick')); renderTurnActionBody(st, me, selfIdx, isForced); }; });
+        $('btn-exec-investigate').onclick = () => { sendMsg({ type: 'ACTION', payload: { type: 'INVESTIGATE', targetIndex: app.selectedTarget } }); app.selectedTarget = null; };
+        return;
+      }
+
+      if (app.turnTab === 'SWAP') {
+        const targets = st.players.map((p, i) => ({ p, i })).filter(({ p, i }) => i !== selfIdx && p.alive && !p.revealed && !p.detained && me.lastSwappedWith !== p.id);
+        body.innerHTML = `<p style="margin:0 0 8px;font-size:0.88rem;color:var(--text-muted);">${me.revealed ? '🙈 你目前係公開狀態：執行躲藏會先隱藏身分，再秘密選擇交換對象（其他人唔會知你換咗邊個！）' : '🔄 選擇一位隱藏玩家或中央卡交換身分：'}</p><div class="target-grid"><button class="target-btn ${app.selectedTarget === 'CENTER' ? 'selected' : ''}" data-pick="CENTER" type="button">🃏 中央角色卡</button>${me.revealed ? `<button class="target-btn ${app.selectedTarget === 'NONE' ? 'selected' : ''}" data-pick="NONE" type="button">🙈 不交換（保留原角）</button>` : ''}${targets.map(({ p, i }) => `<button class="target-btn ${app.selectedTarget === i ? 'selected' : ''}" data-pick="${i}" type="button">#${i + 1} ${escHtml(p.name)}</button>`).join('')}</div><button id="btn-exec-swap" class="btn btn-brass" style="width:100%;" ${app.selectedTarget === null ? 'disabled' : ''} type="button">${me.revealed ? '🙈 確認躲藏' : '🔄 確認交換'}</button>`;
+        body.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => { const v = b.getAttribute('data-pick'); app.selectedTarget = (v === 'CENTER' || v === 'NONE') ? v : Number(v); renderTurnActionBody(st, me, selfIdx, isForced); }; });
+        $('btn-exec-swap').onclick = () => { sendMsg({ type: 'ACTION', payload: { type: 'SWAP_OR_HIDE', target: app.selectedTarget } }); app.selectedTarget = null; };
+        return;
+      }
+
+      const role = me.role, ri = ROLES[role]; if (!ri) return;
+      if (role === 'SLAVE' || role === 'BELLY_DANCER') {
+        body.innerHTML = `<p style="margin:0 0 10px;font-size:0.9rem;"><strong>${ri.emoji} 《${ri.actionName}》：</strong>${escHtml(ri.actionDesc)}</p><button id="btn-exec-role" class="btn btn-brass" style="width:100%;" type="button">${ri.emoji} 公開身分並發動《${ri.actionName}》</button>`;
+        $('btn-exec-role').onclick = () => sendMsg({ type: 'ACTION', payload: { type: 'ROLE_ACTION' } });
+        return;
+      }
+      if (role === 'SULTAN') {
+        const rebels = st.players.map((p, i) => ({ p, i })).filter(({ p, i }) => i !== selfIdx && p.alive && p.revealed && (p.role === 'ASSASSIN' || p.role === 'SLAVE'));
+        if (!rebels.length) {
+          body.innerHTML = isForced ? `<p style="margin:0 0 10px;color:var(--text-muted);">場上沒有已公開的革命軍可處決。</p><button id="btn-exec-role" class="btn btn-brass" style="width:100%;" type="button">👑 公開蘇丹身分結束操弄</button>` : `<p style="margin:0;color:var(--text-muted);">場上未有已公開的刺客或奴隸可以處決（可用上方「👑 宣示王權」公開加冕）。</p>`;
+          if (isForced) $('btn-exec-role').onclick = () => sendMsg({ type: 'ACTION', payload: { type: 'ROLE_ACTION' } });
+          return;
+        }
+        body.innerHTML = `<p style="margin:0 0 8px;font-size:0.88rem;">選擇一位<strong>已公開的革命軍</strong>執行《處決》：</p><div class="target-grid">${rebels.map(({ p, i }) => `<button class="target-btn ${app.selectedTarget === i ? 'selected' : ''}" data-pick="${i}" type="button">${ROLES[p.role].emoji} ${escHtml(p.name)}</button>`).join('')}</div><button id="btn-exec-role" class="btn btn-crimson" style="width:100%;" ${app.selectedTarget === null ? 'disabled' : ''} type="button">👑 處決目標</button>`;
+        bindTargetAndExec(st, me, selfIdx, isForced, () => ({ type: 'ROLE_ACTION', targetIndex: app.selectedTarget }));
+        return;
+      }
+      if (role === 'GUARD' || role === 'ASSASSIN' || role === 'SLAVE_DRIVER') {
+        const livingOthers = st.players.map((p, i) => ({ p, i })).filter(({ p, i }) => i !== selfIdx && p.alive && (role !== 'SLAVE_DRIVER' || !p.captured));
+        const label = role === 'GUARD' ? '選擇要拘留的玩家（放上監獄卡）：' : role === 'ASSASSIN' ? '選擇行刺目標（小心鄰座守衛！）：' : '選擇公開奴隸捕捉，或選擇隱藏玩家搜捕（中奴隸獲額外回合！）：';
+        body.innerHTML = `<p style="margin:0 0 8px;font-size:0.88rem;">${label}</p><div class="target-grid">${livingOthers.map(({ p, i }) => `<button class="target-btn ${app.selectedTarget === i ? 'selected' : ''}" data-pick="${i}" type="button">#${i + 1} ${escHtml(p.name)}${p.revealed ? ' (公開)' : ''}</button>`).join('')}</div><button id="btn-exec-role" class="btn ${role === 'ASSASSIN' ? 'btn-crimson' : 'btn-brass'}" style="width:100%;" ${app.selectedTarget === null ? 'disabled' : ''} type="button">${ri.emoji} 發動《${ri.actionName}》</button>`;
+        bindTargetAndExec(st, me, selfIdx, isForced, () => {
+          const t = st.players[app.selectedTarget];
+          return { type: 'ROLE_ACTION', targetIndex: app.selectedTarget, mode: role === 'SLAVE_DRIVER' ? (t?.revealed ? 'CAPTURE_REVEALED' : 'HUNT_HIDDEN') : undefined };
+        });
+        return;
+      }
+      if (role === 'VIZIER') {
+        const locked = me.revealed && me.chosenFaction, fac = locked ? me.chosenFaction : app.selectedFaction;
+        const hiddenFree = st.players.map((p, i) => ({ p, i })).filter(({ p, i }) => i !== selfIdx && p.alive && !p.revealed && !p.detained && !p.captured);
+        body.innerHTML = `<p style="margin:0 0 6px;font-size:0.88rem;">步驟 1：${locked ? `已鎖定支持 ${fac === 'LOYALIST' ? '🔵 保皇黨' : '🔴 革命軍'}` : '選定支持陣營（公開期間鎖定）'}：</p>${locked ? '' : `<div style="display:flex;gap:8px;margin-bottom:10px;"><button class="btn btn-sm ${fac === 'LOYALIST' ? 'btn-royal' : ''}" data-fac="LOYALIST" style="flex:1;" type="button">🔵 支持保皇黨</button><button class="btn btn-sm ${fac === 'REBEL' ? 'btn-crimson' : ''}" data-fac="REBEL" style="flex:1;" type="button">🔴 支持革命軍</button></div>`}<p style="margin:0 0 6px;font-size:0.88rem;">步驟 2：選擇一位隱藏自由玩家強制公開並執行行動：</p><div class="target-grid">${hiddenFree.map(({ p, i }) => `<button class="target-btn ${app.selectedTarget === i ? 'selected' : ''}" data-pick="${i}" type="button">#${i + 1} ${escHtml(p.name)}</button>`).join('')}</div><button id="btn-exec-role" class="btn btn-brass" style="width:100%;" ${hiddenFree.length > 0 && app.selectedTarget === null ? 'disabled' : ''} type="button">🎭 發動《操弄》</button>`;
+        body.querySelectorAll('[data-fac]').forEach((b) => { b.onclick = () => { app.selectedFaction = b.getAttribute('data-fac'); renderTurnActionBody(st, me, selfIdx, isForced); }; });
+        bindTargetAndExec(st, me, selfIdx, isForced, () => ({ type: 'ROLE_ACTION', faction: fac, targetIndex: app.selectedTarget }));
+        return;
+      }
+      if (role === 'FORTUNE_TELLER') {
+        const hidden = st.players.map((p, i) => ({ p, i })).filter(({ p, i }) => i !== selfIdx && p.alive && !p.revealed);
+        body.innerHTML = `<p style="margin:0 0 6px;font-size:0.88rem;">步驟 1：點選最多 3 位隱藏玩家暗中調查（已選 ${app.selectedPeeks.length}/3）：</p><div class="target-grid">${hidden.map(({ p, i }) => `<button class="target-btn ${app.selectedPeeks.includes(i) ? 'selected' : ''}" data-peek="${i}" type="button">#${i + 1} ${escHtml(p.name)}</button>`).join('')}</div><p style="margin:8px 0 6px;font-size:0.88rem;">步驟 2：公開預言哪一方會獲勝：</p><div style="display:flex;gap:8px;margin-bottom:10px;"><button class="btn btn-sm ${app.selectedFaction === 'LOYALIST' ? 'btn-royal' : ''}" data-fac="LOYALIST" style="flex:1;" type="button">🔵 預言保皇黨勝</button><button class="btn btn-sm ${app.selectedFaction === 'REBEL' ? 'btn-crimson' : ''}" data-fac="REBEL" style="flex:1;" type="button">🔴 預言革命軍勝</button></div><button id="btn-exec-role" class="btn btn-brass" style="width:100%;" type="button">🔮 公開《預言》並暗查</button>`;
+        body.querySelectorAll('[data-peek]').forEach((b) => {
+          b.onclick = () => {
+            const idx = Number(b.getAttribute('data-peek'));
+            if (app.selectedPeeks.includes(idx)) app.selectedPeeks = app.selectedPeeks.filter((x) => x !== idx);
+            else if (app.selectedPeeks.length < 3) app.selectedPeeks.push(idx);
+            renderTurnActionBody(st, me, selfIdx, isForced);
+          };
+        });
+        body.querySelectorAll('[data-fac]').forEach((b) => { b.onclick = () => { app.selectedFaction = b.getAttribute('data-fac'); renderTurnActionBody(st, me, selfIdx, isForced); }; });
+        $('btn-exec-role').onclick = () => { sendMsg({ type: 'ACTION', payload: { type: 'ROLE_ACTION', faction: app.selectedFaction, peekTargets: app.selectedPeeks } }); app.selectedPeeks = []; };
+      }
+    }
+
+    function bindTargetAndExec(st, me, selfIdx, isForced, payloadFn) {
+      const body = $('turn-action-body');
+      body.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => { app.selectedTarget = Number(b.getAttribute('data-pick')); renderTurnActionBody(st, me, selfIdx, isForced); }; });
+      const btn = $('btn-exec-role');
+      if (btn) btn.onclick = () => { sendMsg({ type: 'ACTION', payload: payloadFn() }); app.selectedTarget = null; };
+    }
+
+    function manageReactionCountdown() {
+      clearInterval(app.rxTickTimer);
+      if (!app.state || app.state.phase !== 'REACTION' || !app.state.pendingReaction) return;
+      const update = () => {
+        const left = Math.max(0, Math.ceil((app.state.pendingReaction.expiresAt - Date.now()) / 1000));
+        $('host-rx-timer').textContent = `${left}s`;
+      };
+      update(); app.rxTickTimer = setInterval(update, 500);
+    }
+
+    function renderHostOverrideModal() {
+      const box = $('ho-players-list');
+      if (!app.state || !box) return;
+      box.innerHTML = app.state.players.map((p, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:var(--bg-surface-alt);border-radius:8px;"><span>#${idx + 1} <strong>${escHtml(p.name)}</strong> (${p.score} 分)</span><div style="display:flex;gap:4px;"><button class="btn btn-sm" data-score-idx="${idx}" data-delta="-1" type="button">-1</button><button class="btn btn-sm" data-score-idx="${idx}" data-delta="1" type="button">+1</button>${app.state.phase === 'LOBBY' ? `<button class="btn btn-sm btn-crimson" data-rm-idx="${idx}" type="button">移除</button>` : ''}</div></div>`).join('');
+      box.querySelectorAll('[data-score-idx]').forEach((b) => { b.onclick = () => sendMsg({ type: 'HOST_ADJUST_SCORE', index: Number(b.dataset.scoreIdx), delta: Number(b.dataset.delta) }); });
+      box.querySelectorAll('[data-rm-idx]').forEach((b) => { b.onclick = () => sendMsg({ type: 'HOST_REMOVE_PLAYER', index: Number(b.dataset.rmIdx) }); });
+    }
+
+    function openQrModal() {
+      const box = $('qr-canvas-box'); box.innerHTML = '';
+      const joinUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(app.roomCode)}&join=1`;
+      $('qr-url-text').textContent = joinUrl;
+      if (typeof window.QRCode === 'function') new window.QRCode(box, { text: joinUrl, width: 210, height: 210, colorDark: '#0E1016', colorLight: '#FFFFFF' });
+      else box.innerHTML = '<div style="color:#0E1016;padding:12px;font-weight:700;">請直接使用下方連結加入</div>';
+      $('dlg-qr').showModal();
+    }
+
+    function init() {
+      $('rules-role-grid').innerHTML = Object.values(ROLES).map((r) => `<div class="role-ref-card"><div style="font-weight:800;color:var(--accent-brass);">${r.emoji} ${escHtml(r.name)}</div><div style="margin-top:4px;"><strong>行動《${escHtml(r.actionName)}》：</strong>${escHtml(r.actionDesc)}</div><div style="margin-top:3px;color:var(--text-muted);">${escHtml(r.winDesc)}</div></div>`).join('');
+
+      document.querySelectorAll('[data-close-dlg]').forEach((b) => { b.onclick = () => $(b.getAttribute('data-close-dlg')).close(); });
+      document.querySelectorAll('dialog').forEach((dlg) => { dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); });
+
+      $('btn-sound').onclick = () => { SFX.enabled = !SFX.enabled; $('btn-sound').textContent = SFX.enabled ? '🔊 音效' : '🔇 靜音'; };
+      $('btn-qr').onclick = openQrModal;
+      $('btn-rules').onclick = () => $('dlg-rules').showModal();
+      $('btn-settings').onclick = () => $('dlg-settings').showModal();
+      $('btn-host-panel').onclick = () => $('dlg-host-panel').showModal();
+      $('btn-reset').onclick = () => { if (app.mode !== 'landing' && confirm('確定要重開賽事嗎？（保留名單重新計分）')) sendMsg({ type: 'HOST_RESET_MATCH', keepPlayers: true }); };
+
+      $('btn-copy-link').onclick = async () => {
+        try { await navigator.clipboard.writeText($('qr-url-text').textContent); showToast('已複製加入連結！'); }
+        catch (_) { showToast('請手動複製上方連結', true); }
+      };
+      $('btn-save-settings').onclick = () => {
+        const rounds = Number($('select-total-rounds').value) || 5;
+        sendMsg({ type: 'HOST_SET_ROUNDS', totalRounds: rounds }); $('dlg-settings').close(); showToast(`已設定為 ${rounds} 局制`);
+      };
+
+      $('btn-create-host').onclick = () => connectWS($('input-host-room').value, 'host');
+      $('btn-join-player').onclick = () => {
+        const name = $('input-join-name').value.trim();
+        if (!name) return showToast('請先輸入你的名字', true);
+        connectWS($('input-join-room').value, 'player', name);
+      };
+      $('btn-start-demo').onclick = startLocalDemo;
+
+      $('btn-host-add-player').onclick = () => { const n = $('input-host-add-name').value.trim(); if (!n) return; sendMsg({ type: 'HOST_ADD_PLAYER', name: n }); $('input-host-add-name').value = ''; };
+      $('btn-host-start').onclick = () => sendMsg({ type: 'HOST_START_ROUND' });
+      $('btn-next-round').onclick = () => sendMsg({ type: 'HOST_START_ROUND' });
+      $('btn-play-again').onclick = () => sendMsg({ type: 'HOST_RESET_MATCH', keepPlayers: true });
+      $('btn-host-resolve-rx').onclick = () => sendMsg({ type: 'HOST_RESOLVE_REACTION' });
+
+      $('btn-ho-skip').onclick = () => { sendMsg({ type: 'HOST_SKIP_TURN' }); $('dlg-host-panel').close(); };
+      $('btn-ho-resolve-rx').onclick = () => { sendMsg({ type: 'HOST_RESOLVE_REACTION' }); $('dlg-host-panel').close(); };
+      $('btn-ho-win-loyalist').onclick = () => { sendMsg({ type: 'HOST_FORCE_END_ROUND', winningFaction: 'LOYALIST' }); $('dlg-host-panel').close(); };
+      $('btn-ho-win-rebel').onclick = () => { sendMsg({ type: 'HOST_FORCE_END_ROUND', winningFaction: 'REBEL' }); $('dlg-host-panel').close(); };
+
+      $('btn-player-rejoin').onclick = () => { const n = $('input-player-rejoin-name').value.trim(); if (!n) return showToast('請輸入名字', true); sendMsg({ type: 'JOIN_PLAYER', name: n, playerId: app.playerId }); };
+      $('btn-sultan-reveal').onclick = () => sendMsg({ type: 'ACTION', payload: { type: 'SULTAN_REVEAL' } });
+      $('btn-rx-trigger').onclick = () => sendMsg({ type: 'ACTION', payload: { type: 'REACTION', decision: 'TRIGGER' } });
+      $('btn-rx-pass').onclick = () => sendMsg({ type: 'ACTION', payload: { type: 'REACTION', decision: 'PASS' } });
+
+      $('tab-act-investigate').onclick = () => { app.turnTab = 'INVESTIGATE'; app.selectedTarget = null; renderPlayerView(); };
+      $('tab-act-swap').onclick = () => { app.turnTab = 'SWAP'; app.selectedTarget = null; renderPlayerView(); };
+      $('tab-act-role').onclick = () => { app.turnTab = 'ROLE'; app.selectedTarget = null; renderPlayerView(); };
+
+      const sc = $('secret-card');
+      const openPeek = () => { sc.classList.add('peek-open'); $('secret-card-closed').classList.add('hidden'); $('secret-card-open').classList.remove('hidden'); };
+      const closePeek = () => { sc.classList.remove('peek-open'); $('secret-card-closed').classList.remove('hidden'); $('secret-card-open').classList.add('hidden'); };
+      sc.addEventListener('pointerdown', openPeek); sc.addEventListener('pointerup', closePeek);
+      sc.addEventListener('pointerleave', closePeek); sc.addEventListener('pointercancel', closePeek);
+      sc.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); openPeek(); } });
+      sc.addEventListener('keyup', closePeek);
+
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+        if (e.key === 'Escape') document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      });
+
+      /* DEV-ONLY START */
+      const devBtn = $('dev-download-bundle-btn');
+      if (devBtn) {
+        devBtn.onclick = async () => {
+          if (typeof window.JSZip !== 'function') return showToast('JSZip 載入中，請稍後再試', true);
+          const cleanHtml = INITIAL_HTML_SNAPSHOT
+            .replace(/<!-- DEV-ONLY START -->[\s\S]*?<!-- DEV-ONLY END -->/g, '')
+            .replace(/\/\* DEV-ONLY START \*\/[\s\S]*?\/\* DEV-ONLY END \*\//g, '');
+          const zip = new window.JSZip(); zip.file('index.html', cleanHtml);
+          const blob = await zip.generateAsync({ type: 'blob' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+          a.download = 'sultans-of-karaya-deploy-package.zip'; a.click(); URL.revokeObjectURL(a.href);
+          showToast('已下載乾淨生產版部署包！');
+        };
+      }
+      /* DEV-ONLY END */
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('room')) {
+        $('input-host-room').value = params.get('room');
+        $('input-join-room').value = params.get('room');
+        if (params.get('join') === '1') $('input-join-name').focus();
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
